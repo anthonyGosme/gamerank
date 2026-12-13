@@ -28,6 +28,13 @@ services:
       CLICKHOUSE_DB: gamerank
     volumes:
       - chdata-prod:/var/lib/clickhouse
+    # Basse mémoire (13 décembre 2026) : ClickHouse écrivait chaque seconde ses propres journaux et métriques
+    # (6 Go, 2,3 milliards de lignes pour 1 221 lignes de données) et les fusionnait sans arrêt, ~230 Mo de RAM
+    # sur un VPS de 1,8 Go partagé. Journaux système coupés (query_log gardé 7 jours), caches réduits, conteneur plafonné à 500 Mo.
+    configs:
+      - source: clickhouse-low-memory
+        target: /etc/clickhouse-server/config.d/low-memory.xml
+    mem_limit: 500m
     ulimits:
       nofile:
         soft: 262144
@@ -105,3 +112,33 @@ volumes:
   chdata-prod:
   uploads-prod:
   demo-config-prod:
+
+configs:
+  clickhouse-low-memory:
+    content: |
+      <clickhouse>
+        <logger><level>warning</level></logger>
+        <mark_cache_size>67108864</mark_cache_size>
+        <uncompressed_cache_size>16777216</uncompressed_cache_size>
+        <query_log replace="1">
+          <database>system</database>
+          <table>query_log</table>
+          <engine>ENGINE = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + INTERVAL 7 DAY DELETE</engine>
+          <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+        </query_log>
+        <text_log remove="1"/>
+        <metric_log remove="1"/>
+        <asynchronous_metric_log remove="1"/>
+        <trace_log remove="1"/>
+        <processors_profile_log remove="1"/>
+        <part_log remove="1"/>
+        <query_thread_log remove="1"/>
+        <query_views_log remove="1"/>
+        <session_log remove="1"/>
+        <opentelemetry_span_log remove="1"/>
+        <asynchronous_insert_log remove="1"/>
+        <backup_log remove="1"/>
+        <s3queue_log remove="1"/>
+        <blob_storage_log remove="1"/>
+        <error_log remove="1"/>
+      </clickhouse>
