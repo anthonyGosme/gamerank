@@ -540,6 +540,12 @@ export function registerPublicRoutes(app: FastifyInstance): void {
         desc: 'Compares two articles on the same topic across nine quality axes, each verdict backed by exact quoted passages. Scores come from a Glicko-2 network of head-to-head matches — evidence first, opinion second.',
       },
       {
+        name: 'Tamis',
+        url: 'https://tamis.blog/',
+        tag: 'The best of the small web.',
+        desc: 'A curated reader for the independent web: it follows 45,000+ personal blogs, keeps only the best ~5% of new posts, and ranks them with a time-decaying quality score. Browse by topic, or get the top picks daily, every Saturday by email, or via RSS.',
+      },
+      {
         name: 'Speedrunner',
         url: 'https://github.com/anthonyGosme/speedrunner',
         tag: 'CLI tools, up to 15× faster.',
@@ -577,7 +583,7 @@ export function registerPublicRoutes(app: FastifyInstance): void {
       shell({
         title: 'More projects | WebGameRank',
         description:
-          'Other projects by the maker of WebGameRank: Pixmem, ContentRank, Speedrunner, HumanQuill and Ontodynamique — games, dev tools, writing tools and ideas.',
+          'Other projects by the maker of WebGameRank: Pixmem, ContentRank, Tamis, Speedrunner, HumanQuill and Ontodynamique — games, curation and dev tools, writing tools and ideas.',
         path: '/projects',
         activeCategory: '@projects',
         body,
